@@ -3,7 +3,7 @@
 Notable changes, newest first. Versions follow [semver](https://semver.org);
 while the major is `0`, the minor carries breaking changes.
 
-## Unreleased
+## 0.4.0 — 2026-12-30
 
 ### The constraints are read as a domain, and the domain decides
 
@@ -71,6 +71,17 @@ a stack trace, not at the build log.
 
 It is a warning, not an error: an early skeleton is a legitimate state for a
 project to be in. The failure being fixed is invisibility.
+
+### Fixed
+
+- `haic explain HADL2503 | head` closed the pipe early and printed a stack
+  trace. The CLI now treats a closed pipe as the reader saying "enough".
+
+### Upgrading from 0.3.0
+
+`HADL2160`, `HADL2161` and `HADL2163` are errors, so a design that passed
+`haic check` on 0.3.0 can fail on 0.4.0. Each message names the value or the
+bounds that prove the problem, and `haic explain <code>` says how to fix it.
 
 ## 0.3.0 — 2026-08-04
 

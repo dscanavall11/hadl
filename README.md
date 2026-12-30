@@ -411,7 +411,7 @@ Working end to end, and early.
 
 Eight worked example modules compile to every backend and all four platforms,
 seventeen of their scenarios compile into the generated TypeScript and run there,
-and the compiler itself has 416 tests.
+and the compiler itself has more than 400 tests.
 
 Whether the emitted project then satisfies its own toolchain is a separate
 question, so CI builds every one of them with the real compiler on every push:
