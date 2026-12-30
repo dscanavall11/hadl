@@ -1,6 +1,6 @@
 {
   "name": "@haic/iac",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "HADL infrastructure generators: Docker, Kubernetes, Terraform and AWS.",
   "keywords": [
     "hadl",
@@ -36,6 +36,6 @@
     "access": "public"
   },
   "dependencies": {
-    "@haic/core": "0.3.0"
+    "@haic/core": "0.4.0"
   }
 }
