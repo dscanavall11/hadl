@@ -195,6 +195,26 @@ Rules the compiler enforces:
 | `one of A \| B \| C` | Restricted set |
 | `default V` | Value used when absent |
 
+The compiler reads the constraints as a domain, not a list, and reports what
+they already decide — always with a concrete witness in the message (ADR-014):
+
+- `min 5, max 3` admits nothing, so every construction would fail:
+  `HADL2160`, and the message names the two bounds;
+- `min 1, default 0` is a constructor that throws on the very value it
+  supplies itself: `HADL2161` (the default's *type* is `HADL2155`'s question;
+  this is its *value*);
+- `min 0` on a field and `when field is less than 0:` in a body is a branch no
+  run can take — the declaration decided it: `HADL2162`, a warning. The check
+  stays silent about any field the operation reassigns, because after `set`
+  the declared range no longer describes the value in hand;
+- a scenario `given` seeding a value the field refuses describes a row the
+  store could never have held: `HADL2163`. A `when` may carry an invalid value
+  on purpose — rejection is a scenario worth writing — so only `given` is
+  judged.
+
+The verdicts come from the same function the interpreter runs when a scenario
+constructs a value, so check time and run time cannot disagree.
+
 ### 4.6 `command`, `event`, `dto`
 
 ```
@@ -342,8 +362,14 @@ Technologies: `rest`, `graphql`, `grpc`, `sql`, `nosql`, `kafka`, `rabbitmq`,
 `sqs`, `http-client`, `in-memory`, `s3`, `redis`, `cron`.
 
 Backends generate real implementations for the repository phrases they
-recognise — `find … by id`, `save …`, `list …`, `delete … by id` — and say
-plainly, in the generated code, where they could not.
+recognise — `find … by id`, `save …`, `list …`, `delete … by id`, and any
+operation taking a declared query. Anything else is emitted as a placeholder
+that throws when called, and the build says so: `HADL3061` warns per
+placeholder method, and the build summary counts them, because "build
+succeeded" and "project complete" are different statements. The fix the
+warning names: write the operation inside the `## adapter` declaration — HADL
+statements or a fenced block in the target's language, which is copied into
+the generated method verbatim.
 
 More than one adapter may implement the same port — an in-memory pair for tests
 is the usual reason — but the generated composition root wires the first, and
@@ -577,6 +603,7 @@ the invariants that run on the fields it writes, and the wiring that calls it.
 | The module's target has no body | `HADL2603` |
 | A block in an aggregate names a port | `HADL2604` |
 | The target being built has no body | `HADL3060` |
+| An adapter method emitted as a placeholder | `HADL3061` |
 
 Accepted names are the backend ids and their usual short forms: `typescript`,
 `ts`, `javascript`, `js`, `node`; `java`; `python`, `py`; `go`, `golang`;
